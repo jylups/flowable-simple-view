@@ -1,7 +1,347 @@
 /*
  * @jylups/flowable-simple-view
  *
- * The look of the Simple view. Every class starts with fsv-, and colours and
- * sizes are custom properties on .fsv, so an app can restyle the view without
- * overriding the rules.
+ * The look of the Simple view. Every class starts with fsv-. Colours and the
+ * font size come from custom properties that an app sets on .fsv or any
+ * ancestor; the --fsv-default-* properties below are only the fallbacks.
+ *
+ *   --fsv-surface            box background
+ *   --fsv-surface-ground     stage background
+ *   --fsv-border             box and stage borders
+ *   --fsv-text               text
+ *   --fsv-text-secondary     kinds, arrows, secondary lines
+ *   --fsv-accent             the edge of task boxes
+ *   --fsv-font-size          base font size
+ *
+ * The fallbacks are light, dark when the system prefers dark, and either one
+ * when data-fsv-theme="light" or "dark" is set on .fsv or an ancestor.
  */
+
+.fsv {
+    --fsv-default-surface: #ffffff;
+    --fsv-default-surface-ground: #f5f7f9;
+    --fsv-default-border: #d4dae1;
+    --fsv-default-text: #1f2429;
+    --fsv-default-text-secondary: #5b6570;
+    --fsv-default-accent: #2b6cd4;
+}
+
+@media (prefers-color-scheme: dark) {
+    .fsv {
+        --fsv-default-surface: #1f242a;
+        --fsv-default-surface-ground: #16191d;
+        --fsv-default-border: #3b444e;
+        --fsv-default-text: #e4e8ec;
+        --fsv-default-text-secondary: #9ba6b1;
+        --fsv-default-accent: #6aa3f8;
+    }
+}
+
+[data-fsv-theme='light'] .fsv,
+.fsv[data-fsv-theme='light'] {
+    --fsv-default-surface: #ffffff;
+    --fsv-default-surface-ground: #f5f7f9;
+    --fsv-default-border: #d4dae1;
+    --fsv-default-text: #1f2429;
+    --fsv-default-text-secondary: #5b6570;
+    --fsv-default-accent: #2b6cd4;
+}
+
+[data-fsv-theme='dark'] .fsv,
+.fsv[data-fsv-theme='dark'] {
+    --fsv-default-surface: #1f242a;
+    --fsv-default-surface-ground: #16191d;
+    --fsv-default-border: #3b444e;
+    --fsv-default-text: #e4e8ec;
+    --fsv-default-text-secondary: #9ba6b1;
+    --fsv-default-accent: #6aa3f8;
+}
+
+/* the colours the rules use: the app's, else the fallbacks */
+.fsv {
+    --fsv-c-surface: var(--fsv-surface, var(--fsv-default-surface));
+    --fsv-c-surface-ground: var(--fsv-surface-ground, var(--fsv-default-surface-ground));
+    --fsv-c-border: var(--fsv-border, var(--fsv-default-border));
+    --fsv-c-text: var(--fsv-text, var(--fsv-default-text));
+    --fsv-c-text-secondary: var(--fsv-text-secondary, var(--fsv-default-text-secondary));
+    --fsv-c-accent: var(--fsv-accent, var(--fsv-default-accent));
+
+    box-sizing: border-box;
+    padding: 1rem;
+    color: var(--fsv-c-text);
+    font-size: var(--fsv-font-size, 0.8125rem);
+}
+
+.fsv *,
+.fsv *::before,
+.fsv *::after {
+    box-sizing: border-box;
+}
+
+.fsv-error {
+    padding: 0.75rem 1rem;
+    border: 1px solid #d64545;
+    border-left-width: 4px;
+    border-radius: 6px;
+    color: var(--fsv-c-text);
+    background: var(--fsv-c-surface);
+}
+
+/* ------------------------------------------------------------ boxes */
+
+.fsv-box {
+    background: var(--fsv-c-surface);
+    border: 1px solid var(--fsv-c-border);
+    border-left: 4px solid var(--fsv-c-border);
+    border-radius: 6px;
+    padding: 0.5rem 0.625rem;
+    overflow: hidden;
+}
+
+.fsv-box.fsv-kind-userTask,
+.fsv-box.fsv-kind-humanTask,
+.fsv-box.fsv-kind-manualTask,
+.fsv-box.fsv-kind-task {
+    border-left-color: var(--fsv-c-accent);
+}
+
+.fsv-box.fsv-kind-callActivity,
+.fsv-box.fsv-kind-processTask,
+.fsv-box.fsv-kind-caseTask {
+    border-left-style: double;
+    border-left-width: 5px;
+}
+
+.fsv-box.fsv-kind-milestone {
+    border-radius: 999px;
+    border-left-width: 1px;
+    text-align: center;
+}
+
+.fsv-kind {
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--fsv-c-text-secondary);
+}
+
+.fsv-name {
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0.125rem 0 0.25rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.fsv-line {
+    display: flex;
+    gap: 0.375rem;
+    align-items: baseline;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fsv-line > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fsv-line.fsv-muted {
+    color: var(--fsv-c-text-secondary);
+}
+
+.fsv-icon {
+    flex: none;
+    font-size: 0.6875rem;
+    color: var(--fsv-c-text-secondary);
+}
+
+svg.fsv-icon {
+    width: 1em;
+    height: 1em;
+    /* on the first line, also when the text wraps */
+    align-self: flex-start;
+    margin-top: 0.3em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+svg.fsv-icon-play {
+    fill: currentColor;
+}
+
+.fsv-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+}
+
+.fsv-badge {
+    font-size: 0.6875rem;
+    padding: 0 0.375rem;
+    border-radius: 999px;
+    border: 1px solid var(--fsv-c-border);
+    color: var(--fsv-c-text-secondary);
+}
+
+/* ------------------------------------------------------------ process */
+
+/* as wide as its flows: the app's container scrolls it both ways */
+.fsv-process {
+    width: max-content;
+    min-width: 100%;
+}
+
+.fsv-section + .fsv-section {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--fsv-c-border);
+}
+
+.fsv-section-title {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.fsv-canvas {
+    position: relative;
+}
+
+.fsv-arrows {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+}
+
+.fsv-arrow {
+    fill: none;
+    stroke: var(--fsv-c-text-secondary);
+    stroke-width: 1.5;
+}
+
+.fsv-arrow.fsv-back {
+    stroke-dasharray: 5 4;
+}
+
+.fsv-arrowhead {
+    fill: var(--fsv-c-text-secondary);
+}
+
+.fsv-node {
+    position: absolute;
+}
+
+.fsv-mark {
+    border: 2px solid var(--fsv-c-text-secondary);
+    border-radius: 50%;
+    background: var(--fsv-c-surface);
+}
+
+.fsv-mark.fsv-end {
+    border-width: 4px;
+}
+
+.fsv-mark.fsv-gateway {
+    border-radius: 4px;
+    transform: rotate(45deg) scale(0.75);
+}
+
+.fsv-mark-label {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    width: 150px;
+    margin-left: -75px;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: var(--fsv-c-text);
+}
+
+.fsv-mark.fsv-gateway .fsv-mark-label {
+    transform: scale(1.3333) rotate(-45deg);
+    transform-origin: 50% -26px;
+}
+
+.fsv-edge-label {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    max-width: 128px;
+    padding: 0 0.25rem;
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--fsv-c-text-secondary);
+    background: var(--fsv-c-surface);
+    border-radius: 3px;
+}
+
+/* ------------------------------------------------------------ case plan */
+
+.fsv-stage {
+    flex: 1 1 100%;
+    border: 1px dashed var(--fsv-c-border);
+    border-radius: 8px;
+    padding: 0.75rem;
+    background: var(--fsv-c-surface-ground);
+}
+
+.fsv-stage.fsv-root {
+    border-style: solid;
+}
+
+.fsv-stage .fsv-stage {
+    background: var(--fsv-c-surface);
+}
+
+.fsv-stage-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.fsv-stage-header .fsv-badges {
+    margin-top: 0;
+}
+
+.fsv-starts {
+    white-space: normal;
+}
+
+.fsv-events {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0.5rem 0;
+}
+
+.fsv-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 0.5rem;
+}
+
+.fsv-item {
+    flex: 0 1 230px;
+    min-width: 200px;
+}
+
+.fsv-then {
+    text-align: center;
+    color: var(--fsv-c-text-secondary);
+    font-size: 0.75rem;
+    margin-top: 0.375rem;
+}
