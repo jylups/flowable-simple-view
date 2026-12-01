@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simple view demo</title>
+    <link rel="stylesheet" href="../src/simple-view.css" />
+    <style>
+        :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+        body { margin: 0; background: Canvas; color: CanvasText; }
+        header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid #8884; font-size: 0.875rem; }
+        header h1 { margin: 0; font-size: 1rem; }
+        main { overflow: auto; height: calc(100vh - 3.5rem); }
+        [data-fsv-theme='light'] main { background: #ffffff; }
+        [data-fsv-theme='dark'] main { background: #121417; }
+        /* an app's own colours, as the admin maps its PrimeNG theme */
+        .custom-colours { --fsv-accent: #c2410c; --fsv-surface-ground: #fff7ed; --fsv-border: #fdba74; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Simple view</h1>
+        <label>Model
+            <select id="model">
+                <option value="purchase-request.bpmn">Purchase request (BPMN)</option>
+                <option value="supplier-collaboration.bpmn">Supplier collaboration (BPMN)</option>
+                <option value="insurance-claim.cmmn">Insurance claim (CMMN)</option>
+                <option value="malformed.bpmn">Malformed XML</option>
+            </select>
+        </label>
+        <label>Theme
+            <select id="theme">
+                <option value="">System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+        </label>
+        <label><input type="checkbox" id="custom" /> App colours</label>
+    </header>
+    <main id="view"></main>
+    <script type="module" src="./main.ts"></script>
+</body>
+</html>
