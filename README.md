@@ -5,8 +5,6 @@
 A plain-language box view of Flowable BPMN processes and CMMN case plans, for
 people who don't read BPMN or CMMN diagrams.
 
-> **Status:** in development; the first release will be 0.1.0.
-
 ![A purchase request process in the Simple view, light](docs/process-light.jpg)
 ![The same process, dark](docs/process-dark.jpg)
 
