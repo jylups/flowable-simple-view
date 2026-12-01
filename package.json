@@ -1,0 +1,84 @@
+{
+  "name": "@jylups/flowable-simple-view",
+  "version": "0.0.0",
+  "description": "Plain-language box view of Flowable BPMN processes and CMMN case plans",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./bpmn": {
+      "types": "./dist/bpmn.d.ts",
+      "default": "./dist/bpmn.js"
+    },
+    "./cmmn": {
+      "types": "./dist/cmmn.d.ts",
+      "default": "./dist/cmmn.js"
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "default": "./dist/core.js"
+    },
+    "./simple-view.css": "./dist/simple-view.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "all": "run-s lint typecheck test build check-pack",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "vitest",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "run-s clean build:js build:css",
+    "build:js": "tsc -p tsconfig.build.json",
+    "build:css": "node -e \"require('node:fs').cpSync('src/simple-view.css', 'dist/simple-view.css')\"",
+    "check-pack": "node scripts/check-pack.js",
+    "prepublishOnly": "run-s all"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jylups/flowable-simple-view.git"
+  },
+  "homepage": "https://github.com/jylups/flowable-simple-view#readme",
+  "bugs": {
+    "url": "https://github.com/jylups/flowable-simple-view/issues"
+  },
+  "keywords": [
+    "bpmn",
+    "cmmn",
+    "flowable",
+    "process",
+    "case-management",
+    "outline",
+    "viewer"
+  ],
+  "author": {
+    "name": "Jorge Carvallo",
+    "url": "https://github.com/jylups"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "jsdom": "^31.0.1",
+    "npm-run-all2": "^9.1.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

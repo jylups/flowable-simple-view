@@ -1,0 +1,7 @@
+/*
+ * @jylups/flowable-simple-view
+ *
+ * The look of the Simple view. Every class starts with fsv-, and colours and
+ * sizes are custom properties on .fsv, so an app can restyle the view without
+ * overriding the rules.
+ */
