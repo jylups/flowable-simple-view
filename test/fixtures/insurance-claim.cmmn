@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A made-up insurance claim case plan, for the tests and the demo. -->
+<definitions xmlns="http://www.omg.org/spec/CMMN/20151109/MODEL"
+             xmlns:flowable="http://flowable.org/cmmn"
+             targetNamespace="http://example.com/claims">
+  <case id="insuranceClaim" name="Insurance Claim">
+    <caseFileModel id="caseFile">
+      <caseFileItem id="claimDocumentsItem" name="Claim documents" definitionRef="claimDocumentsDefinition" />
+    </caseFileModel>
+
+    <casePlanModel id="claimPlan" name="Insurance Claim">
+      <planItem id="piRegister" definitionRef="registerClaim" />
+      <planItem id="piRegistered" definitionRef="claimRegistered">
+        <entryCriterion id="ecRegistered" sentryRef="sRegistered" />
+      </planItem>
+      <planItem id="piAssessment" definitionRef="assessment">
+        <entryCriterion id="ecAssessment" sentryRef="sAssessment" />
+      </planItem>
+      <planItem id="piSettlement" definitionRef="settlement">
+        <entryCriterion id="ecSettlement" sentryRef="sSettlement" />
+      </planItem>
+      <planItem id="piDocuments" definitionRef="reviewDocuments">
+        <entryCriterion id="ecDocuments" sentryRef="sDocuments" />
+      </planItem>
+      <planItem id="piWithdraw" definitionRef="withdrawClaim" />
+
+      <sentry id="sRegistered">
+        <planItemOnPart id="opRegistered" sourceRef="piRegister"><standardEvent>complete</standardEvent></planItemOnPart>
+      </sentry>
+      <sentry id="sAssessment">
+        <planItemOnPart id="opAssessment" sourceRef="piRegistered"><standardEvent>occur</standardEvent></planItemOnPart>
+      </sentry>
+      <sentry id="sSettlement">
+        <planItemOnPart id="opSettlement" sourceRef="piAssessment"><standardEvent>complete</standardEvent></planItemOnPart>
+      </sentry>
+      <sentry id="sDocuments">
+        <caseFileItemOnPart id="opDocuments" sourceRef="claimDocumentsItem"><standardEvent>addChild</standardEvent></caseFileItemOnPart>
+      </sentry>
+
+      <humanTask id="registerClaim" name="Register claim" flowable:candidateGroups="CLAIMS_CLERK" flowable:formKey="claimRegistration" />
+      <milestone id="claimRegistered" name="Claim registered" />
+      <humanTask id="reviewDocuments" name="Review documents" flowable:assignee="${handler}" flowable:formKey="/claims/documents" />
+      <userEventListener id="withdrawClaim" name="Claim withdrawn" />
+
+      <stage id="assessment" name="Assessment">
+        <planItem id="piAssessDamage" definitionRef="assessDamage">
+          <itemControl id="icAssessDamage">
+            <repetitionRule id="rrAssessDamage" />
+            <manualActivationRule id="maAssessDamage" />
+          </itemControl>
+        </planItem>
+        <planItem id="piQuote" definitionRef="requestQuote">
+          <entryCriterion id="ecQuote" sentryRef="sQuote" />
+        </planItem>
+        <planItem id="piCoverage" definitionRef="checkCoverage">
+          <itemControl id="icCoverage">
+            <requiredRule id="rqCoverage" />
+          </itemControl>
+          <entryCriterion id="ecCoverage" sentryRef="sCoverage" />
+        </planItem>
+        <planItem id="piFraud" definitionRef="openFraudCase">
+          <entryCriterion id="ecFraud" sentryRef="sFraud" />
+        </planItem>
+        <planItem id="piDeadline" definitionRef="assessmentDeadline" />
+
+        <sentry id="sQuote">
+          <planItemOnPart id="opQuote" sourceRef="piAssessDamage"><standardEvent>complete</standardEvent></planItemOnPart>
+          <ifPart id="ifQuote"><condition>${repairable == true}</condition></ifPart>
+        </sentry>
+        <sentry id="sCoverage">
+          <planItemOnPart id="opCoverage" sourceRef="piAssessDamage"><standardEvent>complete</standardEvent></planItemOnPart>
+        </sentry>
+        <sentry id="sFraud">
+          <ifPart id="ifFraud"><condition>${fraudScore &gt; 80}</condition></ifPart>
+        </sentry>
+
+        <humanTask id="assessDamage" name="Assess damage for ${policyNumber}" flowable:assignee="${adjuster}" flowable:formKey="/claims/assess" />
+        <processTask id="requestQuote" name="Request repair quote" processRef="repairQuote" />
+        <decisionTask id="checkCoverage" name="Check coverage">
+          <decisionRefExpression>coverageRules</decisionRefExpression>
+        </decisionTask>
+        <caseTask id="openFraudCase" name="Open fraud investigation" caseRef="fraudInvestigation" />
+        <timerEventListener id="assessmentDeadline" name="Assessment deadline">
+          <timerExpression>P5D</timerExpression>
+        </timerEventListener>
+      </stage>
+
+      <stage id="settlement" name="Settlement">
+        <planItem id="piApprove" definitionRef="approvePayment" />
+        <planItem id="piPay" definitionRef="payOut">
+          <entryCriterion id="ecPay" sentryRef="sPay" />
+        </planItem>
+
+        <sentry id="sPay">
+          <planItemOnPart id="opPay" sourceRef="piApprove"><standardEvent>complete</standardEvent></planItemOnPart>
+        </sentry>
+
+        <humanTask id="approvePayment" name="Approve payment" flowable:candidateGroups="CLAIMS_MANAGER,FINANCE" flowable:formKey="paymentApproval" />
+        <task id="payOut" name="Pay out" flowable:type="java" flowable:class="com.example.PayOut" />
+      </stage>
+    </casePlanModel>
+  </case>
+</definitions>

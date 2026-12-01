@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A made-up purchase request, for the tests and the demo. -->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://example.com/purchases">
+  <message id="cancellationMessage" name="Cancellation received" />
+
+  <process id="purchaseRequest" name="Purchase Request" isExecutable="true">
+    <laneSet id="lanes">
+      <lane id="requesterLane" name="Requester">
+        <flowNodeRef>submitRequest</flowNodeRef>
+        <flowNodeRef>reworkRequest</flowNodeRef>
+      </lane>
+      <lane id="approverLane" name="Approver">
+        <flowNodeRef>reviewRequest</flowNodeRef>
+        <flowNodeRef>decision</flowNodeRef>
+      </lane>
+    </laneSet>
+
+    <startEvent id="start" />
+    <sequenceFlow id="toSubmit" sourceRef="start" targetRef="submitRequest" />
+
+    <userTask id="submitRequest" name="Submit request for ${itemName}" flowable:assignee="${initiator}" flowable:formKey="purchaseRequestForm" />
+    <sequenceFlow id="toReview" sourceRef="submitRequest" targetRef="reviewRequest" />
+
+    <userTask id="reviewRequest" name="Review ${itemName} request" flowable:candidateGroups="APPROVER,FINANCE" flowable:assignee="${approver}" flowable:formKey="/purchases/review" />
+    <sequenceFlow id="toDecision" sourceRef="reviewRequest" targetRef="decision" />
+
+    <boundaryEvent id="reviewReminder" attachedToRef="reviewRequest" cancelActivity="false">
+      <timerEventDefinition><timeDuration>P2D</timeDuration></timerEventDefinition>
+    </boundaryEvent>
+    <sequenceFlow id="toReminder" sourceRef="reviewReminder" targetRef="sendReminder" />
+    <serviceTask id="sendReminder" name="Send reminder" flowable:delegateExpression="${reminderSender}" />
+    <sequenceFlow id="toReminderSent" sourceRef="sendReminder" targetRef="reminderSent" />
+    <endEvent id="reminderSent" />
+
+    <boundaryEvent id="reviewTimeout" attachedToRef="reviewRequest">
+      <timerEventDefinition><timeDuration>P10D</timeDuration></timerEventDefinition>
+    </boundaryEvent>
+    <sequenceFlow id="toEscalate" sourceRef="reviewTimeout" targetRef="escalateRequest" />
+    <userTask id="escalateRequest" name="Escalate request" flowable:candidateGroups="MANAGER" flowable:formKey="escalation" />
+    <sequenceFlow id="toEscalated" sourceRef="escalateRequest" targetRef="escalated" />
+    <endEvent id="escalated" name="Escalated" />
+
+    <exclusiveGateway id="decision" name="Approved?" default="toRework" />
+    <sequenceFlow id="toOrdering" sourceRef="decision" targetRef="ordering">
+      <conditionExpression xsi:type="tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${vars:equals(reviewOutcome, "APPROVED")}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="toRejected" name="Rejected" sourceRef="decision" targetRef="rejected">
+      <conditionExpression xsi:type="tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${vars:equals(reviewOutcome, "REJECTED")}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="toRework" sourceRef="decision" targetRef="reworkRequest" />
+    <endEvent id="rejected" name="Request rejected" />
+
+    <userTask id="reworkRequest" name="Rework request" flowable:assignee="${initiator}" flowable:formKey="${reworkForm}" />
+    <sequenceFlow id="backToReview" sourceRef="reworkRequest" targetRef="reviewRequest" />
+
+    <subProcess id="ordering" name="Ordering">
+      <startEvent id="orderingStart" />
+      <sequenceFlow id="toPlaceOrder" sourceRef="orderingStart" targetRef="placeOrder" />
+      <serviceTask id="placeOrder" name="Place order" flowable:class="com.example.PlaceOrder" />
+      <sequenceFlow id="toReceiveGoods" sourceRef="placeOrder" targetRef="receiveGoods" />
+      <callActivity id="receiveGoods" name="Receive goods" calledElement="goodsReceipt" />
+      <sequenceFlow id="toOrderingEnd" sourceRef="receiveGoods" targetRef="orderingEnd" />
+      <endEvent id="orderingEnd" />
+    </subProcess>
+    <sequenceFlow id="toDone" sourceRef="ordering" targetRef="done" />
+    <endEvent id="done" name="Request completed" />
+
+    <subProcess id="cancelRequest" name="Cancel request" triggeredByEvent="true">
+      <startEvent id="cancelStart" name="Cancellation received">
+        <messageEventDefinition messageRef="cancellationMessage" />
+      </startEvent>
+      <sequenceFlow id="toConfirm" sourceRef="cancelStart" targetRef="confirmCancellation" />
+      <userTask id="confirmCancellation" name="Confirm cancellation" flowable:candidateUsers="alice,bob" />
+      <sequenceFlow id="toCancelled" sourceRef="confirmCancellation" targetRef="cancelled" />
+      <endEvent id="cancelled">
+        <terminateEventDefinition />
+      </endEvent>
+    </subProcess>
+  </process>
+</definitions>

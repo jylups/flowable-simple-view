@@ -3,4 +3,7 @@
  * the outline types.
  */
 
-export {};
+export { humanize, plainName, plainCondition, personaOf, screenOf } from './core/outline.js';
+export type { OutlineBox, FlowNode, FlowEdge, FlowSection, ProcessOutline, CaseItem, CaseOutline } from './core/outline.js';
+export { layoutFlow } from './core/layout.js';
+export type { LayoutNodeInput, LayoutEdgeInput, PlacedNode, PlacedEdge, FlowLayout, FlowLayoutOptions } from './core/layout.js';

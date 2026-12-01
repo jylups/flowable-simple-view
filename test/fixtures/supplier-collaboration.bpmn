@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A made-up collaboration of two pools, for the tests and the demo. -->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://example.com/suppliers">
+  <collaboration id="collaboration">
+    <participant id="buyerPool" name="Buyer" processRef="buyer" />
+    <participant id="supplierPool" name="Supplier" processRef="supplier" />
+    <messageFlow id="quoteRequest" sourceRef="requestQuote" targetRef="supplierStart" />
+  </collaboration>
+
+  <process id="buyer" name="Buyer" isExecutable="true">
+    <startEvent id="buyerStart" />
+    <sequenceFlow id="b1" sourceRef="buyerStart" targetRef="requestQuote" />
+    <sendTask id="requestQuote" name="Request quote" />
+    <sequenceFlow id="b2" sourceRef="requestQuote" targetRef="waitForQuote" />
+    <receiveTask id="waitForQuote" name="Wait for quote" />
+    <sequenceFlow id="b3" sourceRef="waitForQuote" targetRef="compare" />
+    <businessRuleTask id="compare" name="Compare quotes" flowable:decisionTableReferenceKey="quoteRules" />
+    <sequenceFlow id="b4" sourceRef="compare" targetRef="buyerEnd" />
+    <endEvent id="buyerEnd" />
+  </process>
+
+  <process id="supplier" name="Supplier" isExecutable="false">
+    <startEvent id="supplierStart" name="Quote requested">
+      <messageEventDefinition />
+    </startEvent>
+    <sequenceFlow id="s1" sourceRef="supplierStart" targetRef="split" />
+    <parallelGateway id="split" />
+    <sequenceFlow id="s2" sourceRef="split" targetRef="price" />
+    <sequenceFlow id="s3" sourceRef="split" targetRef="stock" />
+    <scriptTask id="price" name="Price the items" scriptFormat="groovy"><script>price = 1</script></scriptTask>
+    <manualTask id="stock" name="Check stock" />
+    <sequenceFlow id="s4" sourceRef="price" targetRef="join" />
+    <sequenceFlow id="s5" sourceRef="stock" targetRef="join" />
+    <parallelGateway id="join" />
+    <sequenceFlow id="s6" sourceRef="join" targetRef="supplierEnd" />
+    <endEvent id="supplierEnd" name="Quote sent">
+      <messageEventDefinition />
+    </endEvent>
+  </process>
+</definitions>
