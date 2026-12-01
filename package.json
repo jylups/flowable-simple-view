@@ -1,6 +1,6 @@
 {
   "name": "@jylups/flowable-simple-view",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Plain-language box view of Flowable BPMN processes and CMMN case plans",
   "type": "module",
   "main": "./dist/index.js",
