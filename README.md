@@ -5,8 +5,10 @@
 A plain-language box view of Flowable BPMN processes and CMMN case plans, for
 people who don't read BPMN or CMMN diagrams.
 
-> **Status:** in development. The first release, 0.1.0, will have the API
-> below. Until then the package publishes nothing.
+> **Status:** in development; the first release will be 0.1.0.
+
+![A purchase request process in the Simple view, light](docs/process-light.jpg)
+![The same process, dark](docs/process-dark.jpg)
 
 - **A process** reads left to right: each task in a box with who works it (its
   lane, or its candidate groups and assignee in words) and the form or page it
@@ -51,6 +53,7 @@ so a view that follows a file being edited keeps working.
 | `icon(name)` | Returns the node for an icon (`user`, `file`, `info`, `play`, `arrow-down`). Defaults to small inline SVG icons; an app can return its own icon font instead. |
 | `boxSize`, `columnGap` | Sizes of the process view's boxes and the room between columns for branch names. |
 | `onError(message)` | Called when the XML can't be shown. |
+| `showError` | `false` leaves the error message to the app (default `true`: an error box in the view). |
 
 ### Without the DOM view
 
@@ -102,6 +105,7 @@ the element or an ancestor.
 npm install
 npm run all    # lint, type check, tests, build, and a check of what npm would publish
 npm run dev    # tests in watch mode
+npm run demo   # the made-up models of test/fixtures in the Simple view, light and dark
 ```
 
 Releases: see [RELEASING.md](RELEASING.md).
